@@ -12,7 +12,7 @@ import Player
 
 
 class Game(): 
-    def __init__(self, game_file, players, number_of_cpu, *args): 
+    def __init__(self, players, number_of_cpu, *args): 
         if game_file: 
             # 3. Deserialize back into Book objects using JsonMixin.from_dict()
             with open(str(game_file), "r", encoding="utf-8") as f:
