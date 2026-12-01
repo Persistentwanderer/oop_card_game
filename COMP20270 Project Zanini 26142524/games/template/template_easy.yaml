@@ -6,21 +6,20 @@ game_metadata:
   name: "Bataille" # string
   cover_art: "" # filepath in the game file directory
 
-game_config:
-# valid_strategies: []
-  player_config:
-    valid_player_counts:
-      # Comment out any invalid number of players
-      # - 1
-      # - 2 
-      - 3 
-      - 4
-      - 5 
-      - 6 
-      - 7 
-      - 8
-      - 9
-      - 10
+valid_strategies: [Random]
+player_config:
+  valid_player_counts:
+    # Comment out any invalid number of players
+    # - 1
+    - 2 
+    # - 3 
+    # - 4
+    # - 5 
+    # - 6 
+    # - 7 
+    # - 8
+    # - 9
+    # - 10
   
 #   team_config: 
 #     teams_enabled: # true, false
@@ -33,8 +32,8 @@ game_config:
 #         Players: 
 #           - 1
   
-  dealer: 
-    dealer_enabled: false # Options: true, false
+dealer_config: 
+  dealer_enabled: false # Options: true, false
 #     dealer_player: false # Defines if the dealer is a player, and what their r
 #     dealer_rotates: #
 #     dealer_strategy: # Options: "safe", "greedy", "custom" - custom py file must be as DealerStrategy.py
@@ -43,92 +42,70 @@ game_config:
 # # DECK & CARD DEFINITIONS
 # # ==========================================
 # # Can this actually deal with more complex card games where you might have lots of different effect cards & special cards that don't match the value, suit paradigm? 
-deck_constructor:
+deck_config:
 #   # Multiplier for the card_array 
 #   # You can enter an int (ie. 1, 2) or a dictionary where the key is the number of decks, and the values are the player counts corresponding to that number of players.
 #   # ie. {1:[1,2,3,4], 2:[5,6,7,8]}
+  standard_deck: True
   number_of_decks: 1
   visible: true # Bool
   
   legal_cards:
     # Map card string names to integer weights (e.g., "Ace": 1, "King": 13)
-    card_names: {
-                "2": 2,
-                "3": 3,
-                "4": 4,
-                "5": 5,
-                "6": 6,
-                "7": 7,
-                "8": 8,
-                "9": 9,
-                "10": 10,
-                "Valet": 11,
-                "Reine": 12,
-                "Roi": 13,
-                "As": 1
-                }
+    values: {
+      2 : "2",
+      3 : "3",
+      4 : "4",
+      5 : "5",
+      6 : "6",
+      7 : "7",
+      8 : "8",
+      9 : "9",
+      10 : "10",
+      11 : "Valet",
+      12 : "Reine",
+      13 : "Roi",
+      1 :  "As"
+        }
       
     # Map suit string names to integer IDs (e.g., "Spades": 1, "Heart": 2)
-    card_suits: {
-                "Pic": 1,
-                "Coeur": 2,
-                "Trefle": 3,
-                "Carreau": 4
-                }
+    suits: {
+      1 : "Pic",
+      2 : "Coeur",
+      3 : "Trefle",
+      4 : "Carreau"
+      }
     
   # Format: "One card for each value and name", [[card_value, suit_id], [card_value, suit_id], ...]
   card_array: [[1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1], [8, 1], [9, 1], [10, 1], [11, 1], [12, 1], [13, 1],
-            [1, 2], [2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [7, 2], [8, 2], [9, 2], [10, 2], [11, 2], [12, 2], [13, 2],
-            [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3], [8, 3], [9, 3], [10, 3], [11, 3], [12, 3], [13, 3],
-            [1, 4], [2, 4], [3, 4], [4, 4], [5, 4], [6, 4], [7, 4], [8, 4], [9, 4], [10, 4], [11, 4], [12, 4], [13, 4]
-            ]
-
-# # ==========================================
-# # OTHER PILES
-# # ==========================================
-# pile_config:
-#   # You can have several of one type of pile
-#   # how to resolve this while still maintaining the naming scheme
-#   # Pile types are: draw_pile, play_pile, discard_pile
-#   draw_pile:
-#     - name: "Draw Pile" # string
-#     # - name: "Player 2 Draw Pile" # 
-#   play_pile:
-#     # How can we deal with variable size playing decks where you might pile cards on one on top of the other etc. 
-#     Play Pile: 
-#       - description: "Play Pile" #string
-#       - visible: true 
-#     Card 1: 
-#       - description: "Slot for a card" #string
-#       - visible: true 
-
-#     # - name: "Pile 2" # String - if you have 5 cards laid face out but you can stack cards on top of them, this should be one single card. 
-#   discard_pile:
-#     - Discard:
-#       - description: "Discard pile for cards no longer used"
-#       - visible: true
-#     # - Exhaust Pile: 
-#     #   - description: "Exhausted Cards" 
-#     #   - visible: false
-  
+    [1, 2], [2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [7, 2], [8, 2], [9, 2], [10, 2], [11, 2], [12, 2], [13, 2],
+    [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3], [8, 3], [9, 3], [10, 3], [11, 3], [12, 3], [13, 3],
+    [1, 4], [2, 4], [3, 4], [4, 4], [5, 4], [6, 4], [7, 4], [8, 4], [9, 4], [10, 4], [11, 4], [12, 4], [13, 4]
+    ]
 
 # # ==========================================
 # # RULES, RANKING & EFFECTS
 # # ==========================================
-# card_config:
-#   # Ordered from weakest to strongest
-#   base_order: []
+card_config:
+  # Establishing base card rankings
+  value:
+    # Ordered from weakest to strongest of the ranking criteria, set to None if indifferent
+    base_ranking: [2,3,4,5,6,7,8,9,10,11,12,13,1]
+  suit: 
+    # Ordered from weakest to strongest, None if indifferent
+    base_ranking: False
 
 #   # Options: true, false
 #   trump_config: 
 #     - trumps_exist: false
 #     - trump_behaviour: "round" # Options "round", "hand", "game"
 
-#   card_effects:
-#   # Is there a way to standardise / make it possible to have these be a list ? 
-#   # supported card effect mechanics, and the args needed to run them:
-#     - "clear_pile":
-#       - pile: # options: draw_pile, discard_pile,
+  card_effects:
+  # Is there a way to standardise / make it possible to have these be a list ? 
+  # supported card effect mechanics, and the args needed to run them:
+  # Commented lines have yet to be implemented
+    # - "clear_pile":
+    #   - pile: play_pile # options: play_pile draw_pile, discard_pile,
 #     - "shuffle_pile":
 #       - pile: # options: draw_pile, discard_pile, draw_pile
 #     - "skip_next_player_turn":
@@ -163,23 +140,23 @@ deck_constructor:
 #     # - trigger_condition: "match_previous_rank"
 #     #   effect: "skip_next_player_turn"
 
-# play_rules:
-#   # Options: false, "strictly_true", "true"
-#   must_follow_suit: false
-#   card_equality_parameter: ["value","suit"]
+play_rules:
+  # Options: false, "strictly_true", "true"
+  attribute_ranking_order: ["value"]
+  must_follow_suit: false
 
+  # Options: "equal_or_higher", "equal_or_lower", "higher", "lower", "any"
+  beat_previous_by: "equal_or_higher"
   
-#   # Options: "equal_or_higher", "equal_or_lower", "higher", "lower", "any"
-#   beat_previous_by: "equal_or_higher"
   
 #   # Define custom hierarchy names and their integer weights (e.g., Winner: 2, Loser: 0)
 #   player_ranks: {}
     
 #   # Available options: ["skip", "play", "draw", "discard", "knock", "steal"]
-#   player_moves: []
+  player_moves: [play]
 
 #   # Available possibilities: "single", "pair", "triple", "four_of_a_kind", "full_house", "flush", "sequence"
-#   allowed_combinations: []
+  allowed_combinations: [single]
     
 #   # Options: "out_for_round", "skip_go_round", "draw_card"
 #   pass_behavior: "skip_go_round"
@@ -195,6 +172,30 @@ deck_constructor:
 # # ==========================================
 # # SESSION & ROUND FLOW
 # # ==========================================
+pile_config:
+  # You can have several of one type of pile
+  # how to resolve this while still maintaining the naming scheme
+  # Pile types are: draw_pile, play_pile, discard_pile
+  draw_pile:
+    - name: "Draw Pile" # string
+    # - name: "Player 2 Draw Pile" # 
+#   play_pile:
+#     # How can we deal with variable size playing decks where you might pile cards on one on top of the other etc. 
+#     Play Pile: 
+#       - description: "Play Pile" #string
+#       - visible: true 
+#     Card 1: 
+#       - description: "Slot for a card" #string
+#       - visible: true 
+
+#     # - name: "Pile 2" # String - if you have 5 cards laid face out but you can stack cards on top of them, this should be one single card. 
+#   discard_pile:
+#     - Discard:
+#       - description: "Discard pile for cards no longer used"
+#       - visible: true
+#     # - Exhaust Pile: 
+#     #   - description: "Exhausted Cards" 
+#     #   - visible: false
 # session_setter:
 #   number_of_rounds: # int
   

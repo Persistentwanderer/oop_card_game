@@ -4,12 +4,12 @@ import Pile
 import Card
 
 class Player(): 
-    def __init__(self, game, player_number, name, hand_config, strategy="random", cpu=True):
+    def __init__(self, name):
         self._player_number = player_number
-        self._name = name 
-        self.game = game 
-        if cpu: 
-            self.__strategy = strategy
+        self.name = name 
+        # self.game = game 
+        # if cpu: 
+        #     self.__strategy = strategy
 
         self.hand = []
         # Futurecasting
@@ -85,7 +85,11 @@ class Greedy(Player):
     # def choose_move(game_state, valid_moves): 
 
 class Random(Player): 
-    def choose_move(game_state, valid_moves): 
+    def __init__(self, name): 
+        super().__init__(self)
+         
+
+    def choose_move(valid_moves): 
         return Random.choice(valid_moves)
     
     def chose_card_from_hand(self): 

@@ -35,9 +35,12 @@ class Pile():
         return sorted(self.__deck_sorted_by_attribute, key=lambda x: x[attribute])
         # reverse the string to make it so that the suit is the first thing that is ranked
 
+    # Needs to be corrected for the allowing modification? 
     def __setitem__(self, card):
         self.__card_list.append(card)
 
+    def __getitem__(self,key): 
+        return self._card_list[key]
     # def __getitem__(self): 
 
 
@@ -48,6 +51,7 @@ class Pile():
                 output+=str(card)+" "
             return output
         else: return None
+
 
 
 class DrawPile(Pile): 
@@ -61,9 +65,15 @@ class DrawPile(Pile):
 #         super().__init__()
 
 
-# class PlayPile(Pile):
-#     def __init__(self, cards):
-#         super().__init__()
+class PlayPile(Pile):
+    def __init__(self, cards):
+        super().__init__(self, cards)
+        # if clearable: self.clearable = clearable
+
+    def clear(self): 
+        self.card
+
+        
 
 # class Hand(Pile): 
 #     def __init__(self, player):
