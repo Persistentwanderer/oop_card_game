@@ -12,9 +12,9 @@ class Pile():
         self.__card_list.pop[0]
         return card_to_deal
         
-    # def add_card_to_deck(self, card): 
-    #     """Appends a card object to the pile"""
-    #     self.__card_list.append(card)
+    def add_card_to_pile(self, card, soruce=None): 
+        """Appends the card object to the pile's card list"""
+        self._card_list.append(card)
 
     def shuffle(self):
         """Shuffles the pile"""
@@ -55,8 +55,11 @@ class Pile():
 
 
 class DrawPile(Pile): 
-    def __init__(self, card_array, visibility=False):
-        super().__init__(card_array, visibility)
+    def __init__(self, drawpile_cardlist, visibility=False):
+        super().__init__(self, visibility)
+        for card in drawpile_cardlist: 
+            self.add_card_to_deck(card)
+        
         
 
 
@@ -66,9 +69,13 @@ class DrawPile(Pile):
 
 
 class PlayPile(Pile):
-    def __init__(self, cards):
-        super().__init__(self, cards)
+    def __init__(self, play_pile_card_list=None):
+        super().__init__(self)
         # if clearable: self.clearable = clearable
+        if play_pile_card_list: 
+            for card in play_pile_card_list: 
+                self.add_card_to_pile(card)
+
 
     def clear(self): 
         self.card
@@ -85,9 +92,23 @@ class Deck(Pile):
         for c in card_array:
             c_value = c[0]
             c_suit = c[1]
-            self._card_list.append(Card.Card(c_value, c_suit))
+            self._card_list.append(c_value, c_suit)
         self.visible = visibility
+
+    def generate_pile(self, card_list=None):
+        card_array = dict()
+
+        if card_list: 
+            
+
+        for card in self._card_list:
+            Card.Card(card[0], card[1])
+        return card_array
+
     
 
     def __setitem__(): 
         return ValueError("Cannot add a card to the main deck after init")
+
+class IllegalCardError(ValueError): 
+    pass

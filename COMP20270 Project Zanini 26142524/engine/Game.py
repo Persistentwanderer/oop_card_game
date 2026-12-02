@@ -46,26 +46,41 @@ class Game():
                 ### Deck Config
                 try: 
                     set_deck(self._game_yaml.get("deck_config"))
-                except IllegalCardError as error: 
+                except Deck.IllegalCardError as error: 
                     print(error)
 
 
                 ## Set card rankings:
                 card_config = self._game_yaml.get("card_config")
                 # need to figure out what to do with this once I get to the game state 
-                base_value_ranking = card_config.get("base_order")
+                self.base_value_order = card_config.get("base_order")
 
                 # ## Set card effects
                 # enabled_effects = card_config.get("card_effects")
                 # self.card_triggers = {}
                 # for trigger in card_config.get("effect_triggers"): 
 
-                ### Play Rules 
-                play_rules = self._game_yaml.get("play_rules")
+                # ### Play Rules 
+                # play_rules = self._game_yaml.get("play_rules")
 
                 self.attribute_rakning_order = play_rules.get("attribute_ranking_order")
 
-                self.allowed_combinations = play_rules.get("allowed_combinations")
+                ## This needs to be established as an actual check that'll get run
+                # self.allowed_combinations = play_rules.get("allowed_combinations")
+                
+                # ### Match Setter
+                # match_rules = self._game_yaml.get("session_config")
+
+
+                ### Round setter 
+                round_config = self._game_yaml.get("rounds_config")
+                self.round_end_condition = round_config.get("round_end_condition")
+
+                self.pre_round_actions = round_config.get("pre_round_actions")
+
+
+
+
 
 
 
@@ -114,14 +129,23 @@ class Game():
         self.legal_cards = deck_config.get("legal_cards")
         self.legal_values = self.legal_cards.get("values")
         self.legal_suits = self.legal_cards.get("suits")
-        
-        illegal = []
-        for card in deck_config.get("card_array"):
-            if card[0] not in legal_values and card[1] not in legal_suits: 
-                illegal.append(card)
+        card_array = deck_config.get("card_array")
 
-        if illegal != []: raise IllegalCardError(f"Illegal Cards: {illegal}")
-        else: self.deck = Pile.Deck(deck_config.get("card_array"), True)        
+        illegal = self.check_for_illegal_cards(card_array)
+
+        if not illegal: 
+            self.deck = Pile.Deck(deck_config.get("card_array"), True)
+        else: raise Deck.IllegalCardError(f"Illegal Cards: {illegal}")
+        return self.deck  
+
+    def check_for_illegal_cards(self, card_list): 
+        """Function that takes an input card_list, and returns a list of illegal cards if any, and None if all cards are legal.""" 
+        illegal = []
+        for card in card_list:
+            if card[0] not in self.legal_values and card[1] not in self.legal_suits: 
+                illegal.append(card)
+        if illegal != []: return illegal
+        else: return None
 
 
     def clear_pile(self, source=None, destination=None): 
@@ -144,11 +168,46 @@ class Game():
     # def pile_constructor(self, piles): 
     
     # def hand_constructor
+
+    def pre_round_actions(self): 
+        self.round_piles = dict()
+        for action in self.pre_round_actions:
+            if action == "generate_pile": 
+                drawpile_cardlist = self.deck(self.deck)
+                send.round_piles.append()
+                pass
+            elif action == "distribute_cards": 
+                # Need to do some error checking to make sure that the source is in the 
+                source = action.get("source")
+                destination = action.get("destination")
+                if source in self.round_piles and destination in self.round_piles
+
+
+
+
+
+
+        # Here I would check the build conditions and have a modular builder that would either populate 
+        self.drawpile = Pile.DrawPile(drawpile_cardlist, False)
+        self.drawpile.shuffle()
+
+        # Need to add some code that checks if the playpile comes pre-populated etc
+        self.playpile = Pile.PlayPile()
+
+        # Player hands 
+        for player in self._players:
+            player.choose_move()
+
+
+
+
         
-    # def new_game_session(self): 
-    #     if self._end_condition in implemented_end_conditions
-    #     self.new_round()
-        
+    def new_game_session(self): 
+        # if self._end_condition in implemented_end_conditions:
+        self.pre_round_actions()
+
+        self.new_round()
+
 
     def new_round(self): 
         # for ACTIVE player?
@@ -169,5 +228,3 @@ class Game():
 
 
 
-class IllegalCardError(ValueError): 
-    pass

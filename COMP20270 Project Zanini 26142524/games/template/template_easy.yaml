@@ -177,13 +177,14 @@ pile_config:
   # how to resolve this while still maintaining the naming scheme
   # Pile types are: draw_pile, play_pile, discard_pile
   draw_pile:
-    - name: "Draw Pile" # string
+    Draw Pile: 
+      - visible: false # string
     # - name: "Player 2 Draw Pile" # 
-#   play_pile:
-#     # How can we deal with variable size playing decks where you might pile cards on one on top of the other etc. 
-#     Play Pile: 
-#       - description: "Play Pile" #string
-#       - visible: true 
+  play_pile:
+    # How can we deal with variable size playing decks where you might pile cards on one on top of the other etc. 
+    Play Pile: 
+      - description: "Play Pile" #string
+      - visible: true 
 #     Card 1: 
 #       - description: "Slot for a card" #string
 #       - visible: true 
@@ -196,11 +197,11 @@ pile_config:
 #     # - Exhaust Pile: 
 #     #   - description: "Exhausted Cards" 
 #     #   - visible: false
-# session_setter:
-#   number_of_rounds: # int
+session_setter:
+  number_of_rounds: # int
   
-#   # Options: 0 (Most points), 1 (First to reach target score), 2 (Last standing)
-#   game_win_condition:  
+  # Options: Most points, First to reach target score, Last standing
+  game_win_condition: "Last standing"
   
 #   # Options: "highest_final_round_rank", "most_total_points", "coin_flip", "both_win"
 #   game_tie_breaker: "" 
@@ -208,21 +209,40 @@ pile_config:
 #   # Map player_ranks to points earned at the end of a round (e.g., Winner: 5, Loser: 0)
 #   scoring_rules: {}
 
-# rounds:
-#   round_conditions:
-#     # Comment out irrelevant conditions
-#     round_win_condition:
-#       cards_in_hand: 0
-#     round_end_condition:
-#       active_players: 1
-#     pile_full: 
-#       pile: "" # name of the pile you want to have adhere to this. 
+rounds_config:
+  pre_round_actions:
+  
+    # define_players: need a way to make sure that we're calling active players here 
+    generate_pile: 
+      source: deck 
+      destination: draw_pile
+      # Options: distribute_all, list of lists [[1,1], [2,1], ...]
+      action: distribute_all
+    distribute_cards: 
+      source: draw_pile
+      # options: cards_in_hand, cards_on_table, play_pile
+      destination: cards_in_hand
+      # Options: distribute all, or a valid integer like 7
+      action: distribute_all
+      # What happens if there are insufficient cards left in the deck 
+      # if_cannot
+
+  round_actions: 
+    play: 
+      players: all
+      # 
+      # Conditions
+      turn_order: 
+  round_end_condition:
+    # Comment out irrelevant conditions
+    # round_win_condition:
+    # cards_in_hand: 0
+    active_players: 1
+    # pile_meets_condition: 
+    #   pile: "" # name of the pile you want to track - player_hand, play_pile
+    #   condition: # exceeds, matches, less than
+    #   amount: 0 # Int to base the condition off of 
       
-#   round_setter:
-#     pre_round_actions:
-#       # Options: true, false
-#       new_deck: true
-#       shuffle_deck: true # only applies if 
       
 #       card_exchange:
 #         # Options: true, false
@@ -234,18 +254,18 @@ pile_config:
 #           #   count: 2
 #           #   type: "best"
 
-#     player_hand_setter:
-#       cards_in_hand:
-#         # Options: "Distribute all", or an integer count that does not conflict with the amount of players 
-#         hidden: "Distribute all"
-#         visible: 0
+    player_hand_settings:
+      cards_in_hand:
+        # Options: "Distribute all", or an integer count that does not conflict with the amount of players 
         
-#         cards_in_hand_range:
-#           minimum: 0
-#           maximum: 7
-#       cards_on_table:
-#         hidden: 0
-#         visible: 0
+        visible: False
+        
+        cards_in_hand_range:
+          minimum: 0
+          maximum: 7
+      # cards_on_table:
+      #   hidden: 0
+        # visible: 0
 #     starting_player: 0 # Options: 0 (Player index), "lowest_card_holder", "random", "loser_of_last_round", "winner_of_last_round"
 #     # Options: "Clockwise", "Counter-Clockwise", "Freeflow"
 #     movement_style: "Clockwise"
