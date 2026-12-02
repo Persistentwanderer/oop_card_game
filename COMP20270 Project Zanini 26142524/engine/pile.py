@@ -2,7 +2,7 @@ import Card
 # import ABC
 
 class Pile():
-    def __init__(self, visibility):
+    def __init__(self):
         self._card_list = []
 
     def deal_card(self, destination): 
@@ -12,7 +12,7 @@ class Pile():
         self.__card_list.pop[0]
         return card_to_deal
         
-    def add_card_to_pile(self, card, soruce=None): 
+    def add_card_to_pile(self, card): 
         """Appends the card object to the pile's card list"""
         self._card_list.append(card)
 
@@ -55,11 +55,9 @@ class Pile():
 
 
 class DrawPile(Pile): 
-    def __init__(self, drawpile_cardlist, visibility=False):
+    def __init__(self, visibility=False):
         super().__init__(self, visibility)
-        for card in drawpile_cardlist: 
-            self.add_card_to_deck(card)
-        
+       
         
 
 
@@ -82,9 +80,11 @@ class PlayPile(Pile):
 
         
 
-# class Hand(Pile): 
-#     def __init__(self, player):
-#         super().__init__()
+class Hand(Pile): 
+    def __init__(self):
+        super().__init__(self)
+        self.player = player
+        
 
 class Deck(Pile):
     def __init__(self, card_array, visibility):
@@ -95,16 +95,19 @@ class Deck(Pile):
             self._card_list.append(c_value, c_suit)
         self.visible = visibility
 
-    def generate_pile(self, card_list=None):
+    def populate_pile(self, card_list=None):
         card_array = dict()
 
-        if card_list: 
-            
-
-        for card in self._card_list:
-            Card.Card(card[0], card[1])
+        if card_list:
+            for card in card_list: 
+                Card.Card(card[0], card[1])
+        else: 
+            for card in self._card_list:
+                Card.Card(card[0], card[1])
         return card_array
 
+    def add_card_to_pile(): 
+        pass
     
 
     def __setitem__(): 

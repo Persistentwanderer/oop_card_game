@@ -79,12 +79,6 @@ class Game():
                 self.pre_round_actions = round_config.get("pre_round_actions")
 
 
-
-
-
-
-
-
     # def game_state(self): 
 
     
@@ -171,16 +165,19 @@ class Game():
 
     def pre_round_actions(self): 
         self.round_piles = dict()
+        # Series of checks on if the action to be taken 
         for action in self.pre_round_actions:
-            if action == "generate_pile": 
-                drawpile_cardlist = self.deck(self.deck)
-                send.round_piles.append()
-                pass
-            elif action == "distribute_cards": 
-                # Need to do some error checking to make sure that the source is in the 
-                source = action.get("source")
-                destination = action.get("destination")
-                if source in self.round_piles and destination in self.round_piles
+            if action.get("action_type") == "generate_pile":
+                # if not action.get("source"):
+                for pile in action.get("pile"):
+                    ## Need to figure out how I can the the pilename as the key for the new pile that's been created
+                    self.generate_round_pile(pile)
+
+            elif action.get("action_type") == "distribute_cards": 
+                self.distribute_cards(action.get("source"), action.get("destination"), card_list)
+                
+
+
 
 
 
@@ -198,8 +195,19 @@ class Game():
         for player in self._players:
             player.choose_move()
 
+    def generate_round_pile(self, pilename):
+        if action.get("player_hands"): 
+            for pile in action.get("player_hands"): 
+                for player in self._players: 
+                    # How to add a new list to the player hands 
+                    self.round_piles.get(player).update({pile: Pile.Hand()})
+        else: self.round_piles.update({pile: Pile.Pile()})
 
-
+    def distribute_cards(self, source, destination, cards): 
+        if source in self.round_piles and destination in self.round_piles: 
+            source = self.round_piles.get(str(source))
+            destination = self.round_piles.get(str(destination))
+        else: return ValueError("You cannot distribute cards from or to a non-existent pile.")
 
         
     def new_game_session(self): 

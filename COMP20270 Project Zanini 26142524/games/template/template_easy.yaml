@@ -172,19 +172,7 @@ play_rules:
 # # ==========================================
 # # SESSION & ROUND FLOW
 # # ==========================================
-pile_config:
-  # You can have several of one type of pile
-  # how to resolve this while still maintaining the naming scheme
-  # Pile types are: draw_pile, play_pile, discard_pile
-  draw_pile:
-    Draw Pile: 
-      - visible: false # string
-    # - name: "Player 2 Draw Pile" # 
-  play_pile:
-    # How can we deal with variable size playing decks where you might pile cards on one on top of the other etc. 
-    Play Pile: 
-      - description: "Play Pile" #string
-      - visible: true 
+
 #     Card 1: 
 #       - description: "Slot for a card" #string
 #       - visible: true 
@@ -213,17 +201,30 @@ rounds_config:
   pre_round_actions:
   
     # define_players: need a way to make sure that we're calling active players here 
-    generate_pile: 
-      source: deck 
+    # generates piles of cards. This should always be the first step.
+    generate_piles: 
+      action_type: generate_piles
+      pile:
+        draw_pile: 
+          - visible: false # string
+        # - name: "Player 2 Draw Pile" # 
+        play_pile: 
+          - visible: true
+      # player_hands: 
+      #   cards_in_hand: True
+        # cards_on_table: False
+
+    populate_drawpile: 
+      action_type: populate_pile
+      source: deck # deck, None
       destination: draw_pile
-      # Options: distribute_all, list of lists [[1,1], [2,1], ...]
-      action: distribute_all
-    distribute_cards: 
-      source: draw_pile
-      # options: cards_in_hand, cards_on_table, play_pile
-      destination: cards_in_hand
-      # Options: distribute all, or a valid integer like 7
-      action: distribute_all
+      cards: all # all, an int, or a list of lists containing values and suits [[1,1], [2,1], ...]
+
+    populate_hands: 
+      action: distribute
+      source: deck # deck, or any valid generated pile 
+      destination: cards_in_hand # any valid generated pile that accepts input
+      cards: all # all, or an int
       # What happens if there are insufficient cards left in the deck 
       # if_cannot
 
