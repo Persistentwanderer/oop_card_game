@@ -7,26 +7,21 @@ class Player():
     def __init__(self, name):
         self._player_number = player_number
         self.name = name 
-        # self.game = game 
-        # if cpu: 
-        #     self.__strategy = strategy
 
-        self.hand = []
         # Futurecasting
         # self._hands = {}
         # if hand_config: 
         #     for hand in hand_config: 
         #         self._hands.update(hand)
 
-        self._seen_cards = []
 
-    def add_card_to_hand(self, card): 
-        if card not in self.hand: 
-            self.hand.append(card)
+    # def add_card_to_hand(self, card): 
+    #     if card not in self.hand: 
+    #         self.hand.append(card)
     
-    def remove_card_from_hand(self, card): 
-        if card in self.hand: 
-            self.hand.pop(card)
+    # def remove_card_from_hand(self, card): 
+    #     if card in self.hand: 
+    #         self.hand.pop(card)
 
     # def take_turn(self, game_state, valid_moves): 
     #     self.strategy.chose_move(valid_moves)
@@ -88,16 +83,19 @@ class Random(Player):
     def __init__(self, name): 
         super().__init__(self)
          
-
     def choose_move(valid_moves): 
         return Random.choice(valid_moves)
     
-    def chose_card_from_hand(self): 
-        return Random.choice(self.hand)
-        # if hand_type == "hand":
-        #     return Random.choice(hand)
+    def chose_card(self, valid_cards):
+        return Random.choice(valid_cards) 
+    # def chose_card_from_hand(self): 
+    #     return Random.choice(self.hand)
+    #     # if hand_type == "hand":
+    #     #     return Random.choice(hand)
 
 
 
 
 # class Tactical(Player): 
+    # def __init__(self, name)
+        # self._seen_cards = []

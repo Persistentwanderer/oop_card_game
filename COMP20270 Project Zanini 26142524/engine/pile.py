@@ -5,16 +5,20 @@ class Pile():
     def __init__(self):
         self._card_list = []
 
-    def deal_card(self, destination): 
-        # check the instance / class of the source and the destination
-        # then
-        card_to_deal = self.__card_list[0]
-        self.__card_list.pop[0]
-        return card_to_deal
+    # def deal_card(self, destination): 
+    #     # check the instance / class of the source and the destination
+    #     card_to_deal = self.__card_list[0]
+    #     self.__card_list.pop[0]
+    #     return card_to_deal
         
     def add_card_to_pile(self, card): 
         """Appends the card object to the pile's card list"""
         self._card_list.append(card)
+
+    def highest_card_in_pile(self, ranking_criteria):
+        card_comparison_list = []
+        for card in self._card_list: 
+            card_comparison_list += card
 
     def shuffle(self):
         """Shuffles the pile"""
@@ -36,13 +40,16 @@ class Pile():
         # reverse the string to make it so that the suit is the first thing that is ranked
 
     # Needs to be corrected for the allowing modification? 
-    def __setitem__(self, card):
-        self.__card_list.append(card)
 
-    def __getitem__(self,key): 
-        return self._card_list[key]
-    # def __getitem__(self): 
 
+    def __setitem__(self, card, player=None):
+        self.__card_list.append({card: player})
+
+    def __getitem__(self,card): 
+        return self._card_list[card]
+
+    def __delitem__(self, card): 
+        self.__card_list.pop(card)
 
     def __str__(self): 
         if self.visible == True: 
@@ -52,20 +59,6 @@ class Pile():
             return output
         else: return None
 
-
-
-class DrawPile(Pile): 
-    def __init__(self, visibility=False):
-        super().__init__(self, visibility)
-       
-        
-
-
-# class DiscardPile(Pile): 
-#     def __init__(self, cards):
-#         super().__init__()
-
-
 class PlayPile(Pile):
     def __init__(self, play_pile_card_list=None):
         super().__init__(self)
@@ -74,17 +67,13 @@ class PlayPile(Pile):
             for card in play_pile_card_list: 
                 self.add_card_to_pile(card)
 
-
     def clear(self): 
         self.card
 
-        
-
-class Hand(Pile): 
-    def __init__(self):
-        super().__init__(self)
-        self.player = player
-        
+# class Hand(Pile): 
+#     def __init__(self):
+#         super().__init__(self)
+#         self.player = player
 
 class Deck(Pile):
     def __init__(self, card_array, visibility):
@@ -97,7 +86,6 @@ class Deck(Pile):
 
     def populate_pile(self, card_list=None):
         card_array = dict()
-
         if card_list:
             for card in card_list: 
                 Card.Card(card[0], card[1])
@@ -109,9 +97,9 @@ class Deck(Pile):
     def add_card_to_pile(): 
         pass
     
-
     def __setitem__(): 
         return ValueError("Cannot add a card to the main deck after init")
-
+    def __delitem__(): 
+        return ValueError("Cannot remove a card to the main deck after init")
 class IllegalCardError(ValueError): 
     pass
