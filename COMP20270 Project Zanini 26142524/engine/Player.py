@@ -8,12 +8,31 @@ class Player():
         self._player_number = player_number
         self.name = name 
 
+        self._round_piles = {}
         # Futurecasting
-        # self._hands = {}
         # if hand_config: 
         #     for hand in hand_config: 
         #         self._hands.update(hand)
 
+
+    # def __getattribute__():
+        
+
+    # def __setattr__(): 
+
+    def __getitem__(self, pile_name): 
+        return self._round_piles.get(pile_name)
+
+    def __setitem__(self, pile): 
+        if pile in self._round_piles: 
+            return NotImplementedError("Your pile already exists, and we haven't figured out the logic around maintaining hands from round to round.")
+        else: 
+            self._round_piles.update({pile: Pile.Pile()})
+            return self._round_piles.get(pile_name)
+
+    def reset_piles(self): 
+        self._round_piles = {}
+        return self._round_piles
 
     # def add_card_to_hand(self, card): 
     #     if card not in self.hand: 

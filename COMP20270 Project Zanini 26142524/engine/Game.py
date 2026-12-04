@@ -131,9 +131,9 @@ class Game():
     #             source.remove(card)
     #     # Is this the right kind of error?
     #     else: raise TypeError("You must include a valid source and destination for the clear_pile effect")
-                
+    
     def pre_round_actions(self): 
-        self.round_piles = dict()
+        self._round_piles = dict()
         self.player_hand_names = list()
         # Series of checks on if the action to be taken 
         for action in self.pre_round_actions:
@@ -142,42 +142,45 @@ class Game():
                 for pile in action.get("pile"):
                     ## Need to figure out how I can the the pilename as the key for the new pile that's been created
                     self.generate_round_pile(pile)
-                self.player_hand_names.update(action.get(player_hands))
+                # Separate logic for piles that need to be created for every single player. 
+                for player_pile in action.get("player_piles"): 
+                    self.player_hands(player_pile)
 
+            # Defining the calls for distribute action. 
             elif action.get("action_type") == "distribute": 
                 cards = action.get("cards")
                 source = action.get("source")
                 destination = action.get("destination")
 
-                if source in self.round_piles or source == "deck" or source in self.player_hand_names or destination in self.round_piles or destination in self.player_hand_names: 
-                    if destination in self.round_piles:
+                # Validating that the source and destination are valid
+                if source in self._round_piles or source == "deck" or source in self.player_hand_names or destination in self.round_piles or destination in self.player_hand_names: 
+                    if destination in self._round_piles:
                         source, destination = self.round_piles.get(source), self.round_piles.get(destination)
 
                         if cards == "all": 
                             for c in range(len(source)+1):  
                                 self.distribute_cards(self.round_piles(source), self.ronud_piles(destination), c)
+                        # LIMITATION - it's not possible to trigger shuffling just yet here ? How do I trigger shuffling for an empty draw pile from the discard? 
                         if isinstance(cards, int): 
                             if len(source)>=cards :
                                 self.distribute_cards(self.round_piles("source"), self.ronud_piles("destination"), c)
-                            else: raise IndexError("Cannot distribute all the ")
+                            else: raise IndexError("There are not enough cards left in the deck to match the input distribution")
 
-                    if destination in self.round
+                    elif destination in self.round_player_piles: 
+                        return NotImplementedError("Lol good luck")
 
+
+                        
 
 
                 else: raise ValueError("You entered an invalid pile_name")
-     
 
-                
-                
-                
         # Here I would check the build conditions and have a modular builder that would either populate 
         self.drawpile = Pile.DrawPile(drawpile_cardlist, False)
         self.drawpile.shuffle()
 
         # Need to add some code that checks if the playpile comes pre-populated etc
         self.playpile = Pile.PlayPile()
-
         
     def new_game_session(self): 
         # if self._end_condition in implemented_end_conditions:
@@ -210,27 +213,51 @@ class Game():
         played_card = {player.choose_card([cards_on_table[0]]): player}
         self.distribute_card(cards_on_table, play_pile, played_card)
 
-    def generate_round_pile(self, pilename):
-        if action.get("player_hands"): 
-            for pile in action.get("player_hands"): 
-                for player in self._players: 
-                    # How to add a new list to the player hands 
-                    self.round_piles.get(player).update({pile: Pile.Hand()})
-        else: self.round_piles.update({pile: Pile.Pile()})
+    @property
+    def round_piles(self,pile): 
+        return self._round_piles
 
-    def distribute_cards(self, source, destination, card=None): 
+    @round_piles.setter
+    def round_piles(self, pile):
+        if isinstance(pile, str):
+            if pile not in self._round_piles: 
+                self.round_piles.update({pile: Pile.Pile()})
+        else: return ValueError("Your pile name wasn't a valid string")
+    
+    @property
+    def round_player_piles(self, pile):
+        """Returns a dictionary with the player as the key, and the pile as an inner dictionary containing the pilename as the key and the pile object as the contents"""
+        return self._round_player_piles
+    
+    @round_player_piles.setter
+    def round_player_piles(self, pile):
+        for player in self._players: 
+            # How to add a new list to the player hands 
+            player_formatted_pile = {f"{player}_{pilename}": pile_object
+            for pilename, pile_object in pile.items()
+            } 
+
+            self.player.update({player: pile_object})
+
+    def distribute_cards(self, source, destination, cards=None): 
         """Takes in a source pile, destination pile, and either a list of cards or an int to run distribute_card on each corresponding card from the source_deck"""
-        if isinstance(card, list):
+        if isinstance(cards, list):
             for c in card: 
                 self.distribute_card(source,destination,c)
-        if isinstance(card, int):
-            for c in range(card+1) from source:
-                self.distribute_card(source, destination, c)
+        if isinstance(cards, int):
+            while source >= 0: 
+                for c in range(card+1) from source:
+                    self.distribute_card(source, destination, c)
 
-    def distribute_card(self, source, destination, card=None): 
+
+    def distribute_card(self, source, destination, card_owner=None): 
         if card in source: 
+            if source>=0: 
+                if source.behaviour_on_empty.get("behaviour") == "block":
+            return False
+        elif self.behaviour_on_empty.get("behaviour") == "shuffle_pile" and self.behaviour_on_empty.get("source") in self.
             source.pop(card)
-            destination.append({card: None})
+            destination.append({card: card_owner})
 
         else: return ValueError("You cannot distribute non-existent cards, nor can you distribute cards from or to a non-existent pile.")
 

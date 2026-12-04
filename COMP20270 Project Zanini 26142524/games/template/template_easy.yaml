@@ -202,6 +202,7 @@ rounds_config:
     # define_players: need a way to make sure that we're calling active players here 
     # generates your card piles. This should always be the first step.
     generate_piles:
+      # reset_piles: true
       action_type: generate_piles
       pile:
         # draw_pile: 
@@ -209,23 +210,24 @@ rounds_config:
         # - name: "Player 2 Draw Pile" # 
         play_pile: 
           - visible: true
-      player_hands: 
-        # cards_in_hand: True
-        cards_on_table: False 
-        # play_pile: True
-        discard_pile: True 
+      # Player piles generate one pile for each instance of a player in the game. Distributing to a player_hand's name without specifiying a player distributes that number of cards to each player's pile. 
+      player_piles: 
+        # - cards_in_hand 
+        - cards_on_table
+        # - play_pile 
+        - discard_pile
 
-    # populate_drawpile: 
-    #   action_type: populate_pile
-    #   source: deck # deck, None
-    #   destination: draw_pile
-    #   cards: all # all, an int, or a list of lists containing values and suits [[1,1], [2,1], ...]
+    populate_drawpile: 
+      action_type: populate_pile
+      source: deck # deck, None
+      destination: draw_pile
+      cards: all # all, an int, or a list of lists containing values and suits [[1,1], [2,1], ...]
 
-    populate_hands: 
-      action: distribute
-      source: deck # deck, or any valid generated pile 
-      destination: cards_on_table # any valid generated pile that accepts input
-      cards: all # all, or an int
+    # populate_hands: 
+    #   action: distribute
+    #   source: deck # deck, or any valid non-player pile
+    #   destination: cards_on_table # any valid generated pile that accepts new cards
+    #   cards: all # all, or an int
       # behaviour_if_not_enough_cards_in_source: 
         # empty_other_pile 
         # notimplemented

@@ -2,8 +2,10 @@ import Card
 # import ABC
 
 class Pile():
-    def __init__(self):
+    def __init__(self, behaviour_on_empty=None):
         self._card_list = []
+        if isinstanc(behaviour_on_empty, dict): 
+            self.behaviour_on_empty = behaviour_on_empty
 
     # def deal_card(self, destination): 
     #     # check the instance / class of the source and the destination
@@ -50,6 +52,10 @@ class Pile():
 
     def __delitem__(self, card): 
         self.__card_list.pop(card)
+
+    def __lt__(self, other): 
+        if isinstance(other, int): 
+            return len(self._card_list) > other
 
     def __str__(self): 
         if self.visible == True: 
