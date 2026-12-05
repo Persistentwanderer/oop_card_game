@@ -31,20 +31,21 @@ class Game():
                 self.set_players(players)
 
                 ## Set dealer details if the game features a dealer
-                dealer = self._game_yaml.get("game_config").get("dealer")
+                dealer = self._game_yaml.get("game_config").get("dealer_config")
                 if dealer.get("dealer_enabled"): 
                     import Dealer
                     self.set_dealer()
 
                 ### Deck Config
                 try: 
-                    set_deck(self._game_yaml.get("deck_config"))
-                except Deck.IllegalCardError as error: 
+                    self.set_deck(self._game_yaml.get("deck_config"))
+                except ValueError as error: 
                     print(error)
 
                 ## Set base card rankings:
                 card_config = self._game_yaml.get("card_config")
-                self.base_value_order = card_config.get("base_order")
+                self.base_value_ranking = card_config.get("base_value_ranking")
+                self.base_suit_ranking = card_config.get("base_suit_ranking")
 
                 # ## Set card effects
                 # enabled_effects = card_config.get("card_effects")
@@ -52,7 +53,7 @@ class Game():
                 # for trigger in card_config.get("effect_triggers"): 
 
                 ### Play Rules 
-                # play_rules = self._game_yaml.get("play_rules")
+                play_rules = self._game_yaml.get("play_rules")
                 self.attribute_ranking_order = play_rules.get("attribute_ranking_order")
 
                 ## This needs to be established as an actual check that'll get run
@@ -63,9 +64,11 @@ class Game():
 
                 ### Round setter 
                 round_config = self._game_yaml.get("rounds_config")
-                self.round_end_condition = round_config.get("round_end_condition")
 
-                self.pre_round_actions = round_config.get("pre_round_actions")
+                self.pre_round_actions = round_config.get("pre_round_actions")                
+
+                pre_round_config(self.pre_round_actions)                
+                self.round_end_condition = round_config.get("round_end_condition")
                 self.round_flow = round_config.get("round_flow")
 
     # Trying to figure out if it makes sense for the 
@@ -74,24 +77,13 @@ class Game():
     
     def set_players(self, players): 
         # Already defined in the gamepicker # Check that player array is valid and within the player_range
-        if len(dict(players)) not in self.valid_player_counts: 
+        if len(players) not in self.valid_player_counts: 
             raise ValueError("You have entered an invalid amount of players")
 
-        self._players = {}
+        self._players = []
         for p in players: 
-            # print(p)
-            # Nasty dumb if statements to manually check the strategy chosen for each player, initialise an object corresponding to that strategy, and add the player to the dictionary.
-            if p["Strategy"].lower() == "random":
-            # Need to check if this is the right syntax
-                new_player = Player.Random(p["Name"])
-            elif p["Strategy"].lower() == "greedy": 
-                new_player = Player.Greedy()
-            # elif p["Strategy"].lower() == "tactical": 
-            #     new_player = Player.Tactical(p)
-            else: raise ValueError("You entered an invalid strategy.")
+            self._players.append(Player.Player(p))
 
-            if new_player:
-                self._players.update({"Number":p["Number"], "Player":new_player})
         return self._players
 
     # @property
@@ -109,14 +101,14 @@ class Game():
 
         if not illegal: 
             self.deck = Pile.Deck(deck_config.get("card_array"), True)
-        else: raise Deck.IllegalCardError(f"Illegal Cards: {illegal}")
+        else: raise ValueError(f"Illegal Cards: {illegal}")
         return self.deck  
 
     def check_for_illegal_cards(self, card_list): 
         """Function that takes an input card_list, and returns a list of illegal cards if any, and None if all cards are legal.""" 
         illegal = []
         for card in card_list:
-            if card[0] not in self.legal_values and card[1] not in self.legal_suits: 
+            if card[0] not in self.legal_values or card[1] not in self.legal_suits: 
                 illegal.append(card)
         if illegal != []: return illegal
         else: return None
@@ -132,19 +124,20 @@ class Game():
     #     # Is this the right kind of error?
     #     else: raise TypeError("You must include a valid source and destination for the clear_pile effect")
     
-    def pre_round_actions(self): 
+    def pre_round_config(self): 
         self._round_piles = dict()
         self.player_hand_names = list()
         # Series of checks on if the action to be taken 
         for action in self.pre_round_actions:
-            if action.get("action_type") == "generate_pile":
+            if action.get("action_type") == "generate_piles":
                 # if not action.get("source"):
                 for pile in action.get("pile"):
                     ## Need to figure out how I can the the pilename as the key for the new pile that's been created
-                    self.generate_round_pile(pile)
+                    self.round_pile(pile)
                 # Separate logic for piles that need to be created for every single player. 
                 for player_pile in action.get("player_piles"): 
-                    self.player_hands(player_pile)
+                    for player in self._players: 
+                        self.round_pile(player_pile, player)
 
             # Defining the calls for distribute action. 
             elif action.get("action_type") == "distribute": 
@@ -153,8 +146,8 @@ class Game():
                 destination = action.get("destination")
 
                 # Validating that the source and destination are valid
-                if source in self._round_piles or source == "deck" or source in self.player_hand_names or destination in self.round_piles or destination in self.player_hand_names: 
-                    if destination in self._round_piles:
+                if source in (self._round_piles or source == "deck") and destination in self.round_piles: 
+                    for destination in self._round_piles[0]:
                         source, destination = self.round_piles.get(source), self.round_piles.get(destination)
 
                         if cards == "all": 
@@ -166,26 +159,24 @@ class Game():
                                 self.distribute_cards(self.round_piles("source"), self.ronud_piles("destination"), c)
                             else: raise IndexError("There are not enough cards left in the deck to match the input distribution")
 
-                    elif destination in self.round_player_piles: 
-                        return NotImplementedError("Lol good luck")
-
-
-                        
-
+                        # elif destination in self.round_player_piles: 
+                        #     return NotImplementedError("Lol good luck")
 
                 else: raise ValueError("You entered an invalid pile_name")
 
-        # Here I would check the build conditions and have a modular builder that would either populate 
-        self.drawpile = Pile.DrawPile(drawpile_cardlist, False)
-        self.drawpile.shuffle()
+        # # Here I would check the build conditions and have a modular builder that would either populate 
+        # self.drawpile = Pile.DrawPile(drawpile_cardlist, False)
+        # self.drawpile.shuffle()
 
-        # Need to add some code that checks if the playpile comes pre-populated etc
-        self.playpile = Pile.PlayPile()
+        # # Need to add some code that checks if the playpile comes pre-populated etc
+        # self.playpile = Pile.PlayPile()
         
     def new_game_session(self): 
         # if self._end_condition in implemented_end_conditions:
         self.pre_round_actions()
-        self.play_round()
+        for player in self.players: 
+            player.print_hand()
+        # self.play_round()
 
     def play_round(self): 
         # for ACTIVE player?
@@ -200,9 +191,12 @@ class Game():
                     pile = self.round_piles(action.get("pile"))
                     ranking_criteria = action.get("ranking_criteria")
                     self.round_winning_player = pile.highest_card_in_pile(pile, ranking_criteria)
-            if action.get("action_type") == "distribute_card":  
+            # if action.get("action_type") == "distribute_card":  
+            #         source, destination = action.get("source"), action.get("destination")
+            #         if action.get("player_hand"): 
+                        # if 
 
-                else: return ValueError("The program tried to access a pile that was not initialised this round")
+            else: return ValueError("The program tried to access a pile that was not initialised this round")
 
     def play(self, player, valid_moves):
         """"""
@@ -213,51 +207,67 @@ class Game():
         played_card = {player.choose_card([cards_on_table[0]]): player}
         self.distribute_card(cards_on_table, play_pile, played_card)
 
+    def lookup_piles(self, pile, player=None): 
+        if isinstance(player, Player): 
+            for player in self._players:
+                if pile in player: 
+                    return player.pile(pile)
+        elif pile in self._round_piles: 
+            return self._round_piles.get(pile)
+
     @property
-    def round_piles(self,pile): 
+    def round_piles(self): 
         return self._round_piles
 
     @round_piles.setter
-    def round_piles(self, pile):
+    def round_piles(self, pile, player=None):
         if isinstance(pile, str):
             if pile not in self._round_piles: 
                 self.round_piles.update({pile: Pile.Pile()})
-        else: return ValueError("Your pile name wasn't a valid string")
+        else: raise ValueError("Your pile name wasn't a valid string")
     
-    @property
-    def round_player_piles(self, pile):
-        """Returns a dictionary with the player as the key, and the pile as an inner dictionary containing the pilename as the key and the pile object as the contents"""
-        return self._round_player_piles
+    # @property 
+    # def round_end_conditions(self, end_condition=None, pile): 
+    #     return self._round_end_conditions
     
-    @round_player_piles.setter
-    def round_player_piles(self, pile):
-        for player in self._players: 
-            # How to add a new list to the player hands 
-            player_formatted_pile = {f"{player}_{pilename}": pile_object
-            for pilename, pile_object in pile.items()
-            } 
+    # @round_end_conditions.setter
+    # def round_end_conditions(self, end_condition=None, pile=None):
+    #     if end_condition and end_condition not in self._round_end_conditions: 
+    #         self.round_end_conditions.update(end_condition, pile)
+    
+    # @property
+    # def round_player_piles(self, pile):
+    #     """Returns a dictionary with the player as the key, and the pile as an inner dictionary containing the pilename as the key and the pile object as the contents"""
+    #     return self._round_player_piles
+    
+    # @round_player_piles.setter
+    # def round_player_piles(self, pile):
+    #     for player in self._players: 
+    #         # How to add a new list to the player hands 
+    #         player_formatted_pile = {f"{player}_{pilename}": pile_object
+    #         for pilename, pile_object in pile.items()
+    #         } 
 
-            self.player.update({player: pile_object})
+    #         self.player.update({player: pile_object})
 
     def distribute_cards(self, source, destination, cards=None): 
         """Takes in a source pile, destination pile, and either a list of cards or an int to run distribute_card on each corresponding card from the source_deck"""
         if isinstance(cards, list):
             for c in card: 
                 self.distribute_card(source,destination,c)
-        if isinstance(cards, int):
-            while source >= 0: 
-                for c in range(card+1) from source:
-                    self.distribute_card(source, destination, c)
-
+        elif isinstance(cards, int):
+            for c in range(card+1):
+                self.distribute_card(source, destination, c)
+        else: return ValueError("Your cards input was not a list or an int.")
 
     def distribute_card(self, source, destination, card_owner=None): 
-        if card in source: 
+        if card in source and destination in self._round_piles: 
             if source>=0: 
                 if source.behaviour_on_empty.get("behaviour") == "block":
-            return False
-        elif self.behaviour_on_empty.get("behaviour") == "shuffle_pile" and self.behaviour_on_empty.get("source") in self.
+                    return False
+        # elif self.behaviour_on_empty.get("behaviour") == "shuffle_pile" and self.behaviour_on_empty.get("source") in self.
             source.pop(card)
-            destination.append({card: card_owner})
+            destination.append(card)
 
         else: return ValueError("You cannot distribute non-existent cards, nor can you distribute cards from or to a non-existent pile.")
 

@@ -3,7 +3,7 @@ import random
 import Player
 
 class Strategy(): 
-    def __init__(self, game): 
+    def __init__(self): 
         self.game = game       
 
 # class GreedyStrategy(Strategy): 
@@ -11,7 +11,7 @@ class Strategy():
 #         super().__init__()
 #         self.__motivation = motivation
 
-class RandomStrategy(Strategy): 
+class Random(Strategy): 
     def __init__(self): 
         super().__init__()
 
@@ -22,17 +22,13 @@ class RandomStrategy(Strategy):
         chosen_card = random.choice(source)
         return 
 
-# class TacticalStrategy(Strategy): 
+# class Greedy(Strategy): 
+    # def __init__(self): 
+    #     super().__init__()
+# class Tactical(Strategy): 
 #     def __init__(self, motivation, player, other_players, **kwargs): 
 #         super().__init__()
 #         for player in players: 
 #             self.__f"{player}"_seen_cards = []
-        
 #         if 
-
 #         self.__seen_cards = {}
-
-
-
-
-

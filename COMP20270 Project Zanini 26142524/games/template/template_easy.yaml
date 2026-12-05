@@ -88,12 +88,10 @@ deck_config:
 # # ==========================================
 card_config:
   # Establishing base card rankings
-  value:
     # Ordered from weakest to strongest of the ranking criteria, set to None if indifferent
-    base_ranking: [2,3,4,5,6,7,8,9,10,11,12,13,1]
-  suit: 
-    # Ordered from weakest to strongest, None if indifferent
-    base_ranking: False
+  base_value_ranking: [2,3,4,5,6,7,8,9,10,11,12,13,1]
+  # Ordered from weakest to strongest, None if indifferent
+  base_suit_ranking: False
 
 #   # Options: true, false
 #   trump_config: 
@@ -201,7 +199,7 @@ rounds_config:
   pre_round_actions:
     # define_players: need a way to make sure that we're calling active players here 
     # generates your card piles. This should always be the first step.
-    generate_piles:
+    - generate_piles:
       # reset_piles: true
       action_type: generate_piles
       pile:
@@ -217,11 +215,11 @@ rounds_config:
         # - play_pile 
         - discard_pile
 
-    populate_drawpile: 
-      action_type: populate_pile
-      source: deck # deck, None
-      destination: draw_pile
-      cards: all # all, an int, or a list of lists containing values and suits [[1,1], [2,1], ...]
+    - populate_drawpile: 
+        action_type: distribute
+        source: deck # deck, None
+        destination: cards_on_table
+        cards: all # all, an int, or a list of lists containing values and suits [[1,1], [2,1], ...]
 
     # populate_hands: 
     #   action: distribute
@@ -234,6 +232,15 @@ rounds_config:
         # 
       # What happens if there are insufficient cards left in the deck 
       # if_cannot
+  round_end_condition:
+    # Comment out irrelevant conditions
+    # round_win_condition:
+    # cards_in_hand: 0
+    # active_players: 1
+    pile_meets_condition: 
+      pile: cards_on_table # name of the pile you want to track - player_hand, play_pile
+      condition: matches # exceeds, matches, less than
+      amount: 0 # Int to base the condition off of 
     
 # player_hand_settings:
 #       cards_in_hand:
@@ -248,24 +255,24 @@ rounds_config:
 #       #   hidden: 0
 #         # visible: 0
   round_flow: 
-    play_cards: 
-      action_type: "play"
-      # players: all
-      valid_moves: 
-        distribute_card: 
-          action: distribute_card
-          source: cards_on_table
-          destination: play_pile
-    eval: 
-      action_type: "eval"
-      ranking_criteria: value
-      pile: play_pile
-      cards_to_evaluate: all
-    move_cards: 
-      action_type: "distribute_card"
-      source: play_pile
-      destination: player_discard_file
-
+    - play_cards: 
+        action_type: "play"
+        # players: all
+        valid_moves: 
+          distribute_card: 
+            action: distribute_card
+            source: cards_on_table
+            destination: play_pile
+          
+    - eval: 
+        action_type: "eval"
+        ranking_criteria: value
+        pile: play_pile
+        cards_to_evaluate: all
+    - move_cards: 
+        action_type: "distribute_card"
+        source: play_pile
+        destination: discard_pile
 
 # Conditions
     # score: 
@@ -273,15 +280,6 @@ rounds_config:
     #   source: player_hands
     #   destination: 
       
-  round_end_condition:
-    # Comment out irrelevant conditions
-    # round_win_condition:
-    # cards_in_hand: 0
-    active_players: 1
-    # pile_meets_condition: 
-    #   pile: "" # name of the pile you want to track - player_hand, play_pile
-    #   condition: # exceeds, matches, less than
-    #   amount: 0 # Int to base the condition off of 
       
       
 #       card_exchange:
