@@ -4,7 +4,8 @@ import Player
 
 class Strategy(): 
     def __init__(self): 
-        self.game = game       
+        # self.game = game       
+        self.game = "game"
 
 # class GreedyStrategy(Strategy): 
 #     def __init__(self, player, motivation): 

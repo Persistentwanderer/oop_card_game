@@ -30,7 +30,7 @@ player_config:
 #     teams: 
 #       Team 1:
 #         Players: 
-#           - 1
+#           1
   
 dealer_config: 
   dealer_enabled: false # Options: true, false
@@ -183,12 +183,18 @@ play_rules:
 #     # - Exhaust Pile: 
 #     #   - description: "Exhausted Cards" 
 #     #   - visible: false
+
 session_setter:
-  number_of_rounds: # int
+  game_end_condition:
+    number_of_rounds: False # int, or False for different condition 
   
   # Options: Most points, First to reach target score, Last standing
-  game_win_condition: "Last standing"
-  
+  game_win_conditions: 
+    round_count: False
+    last_player: True
+    # highest_final_round_rank: False
+    # most_total_points: True 
+
 #   # Options: "highest_final_round_rank", "most_total_points", "coin_flip", "both_win"
 #   game_tie_breaker: "" 
   
@@ -199,32 +205,45 @@ rounds_config:
   pre_round_actions:
     # define_players: need a way to make sure that we're calling active players here 
     # generates your card piles. This should always be the first step.
-    - generate_piles:
+    - name: Generating round piles
       # reset_piles: true
       action_type: generate_piles
       pile:
-        # draw_pile: 
-        #   - visible: false # string
-        # - name: "Player 2 Draw Pile" # 
-        play_pile: 
-          - visible: true
+        - name: draw_pile
+          visible: false
+          player_pile: False
+        # name: "Player 2 Draw Pile" # 
+        - name: play_pile 
+          visible: true
+          player_pile: False
       # Player piles generate one pile for each instance of a player in the game. Distributing to a player_hand's name without specifiying a player distributes that number of cards to each player's pile. 
-      player_piles: 
         # - cards_in_hand 
-        - cards_on_table
+        - name: player_drawpile
+          visible: False
+          player_pile: true
         # - play_pile 
-        - discard_pile
+        - name: discard_pile
+          visible: True
+          player_pile: true
 
-    - populate_drawpile: 
-        action_type: distribute
-        source: deck # deck, None
-        destination: cards_on_table
-        cards: all # all, an int, or a list of lists containing values and suits [[1,1], [2,1], ...]
+    # Would need to implement a way to distribute a custom amount of cards to each player at some point
+    - name: Populating the draw pile
+      action_type: populate_from_deck
+      destination: draw_pile
+      cards_to_distribute: all # all, an int, or NOT IMPLEMENTED a list of lists containing values and suits [[1,1], [2,1], ...]
+
+    - name: Populating player piles
+      action_type: distribute
+      source: draw_pile
+      destination: player_drawpile
+      # IF destination pile is a player hand, include an operator to distinguish
+      players_to_distribute_to: all # False if not a player pile, all, or a player attribute like round_winner, round_loser, etc
+      cards_to_distribute: all # all, an int, or NOT IMPLEMENTED a list of lists containing values and suits [[1,1], [2,1], ...]
 
     # populate_hands: 
-    #   action: distribute
+    #   action_type: distribute
     #   source: deck # deck, or any valid non-player pile
-    #   destination: cards_on_table # any valid generated pile that accepts new cards
+    #   destination: # any valid generated pile that accepts new cards
     #   cards: all # all, or an int
       # behaviour_if_not_enough_cards_in_source: 
         # empty_other_pile 
@@ -238,10 +257,35 @@ rounds_config:
     # cards_in_hand: 0
     # active_players: 1
     pile_meets_condition: 
-      pile: cards_on_table # name of the pile you want to track - player_hand, play_pile
-      condition: matches # exceeds, matches, less than
+      pile: player_drawpile # name of the pile you want to track - player_hand, play_pile
+      condition: matches # matches, greater_than, less_than
       amount: 0 # Int to base the condition off of 
     
+  round_flow: 
+    - name: Play a card
+      action_type: "play"
+        # players: all
+      valid_moves: 
+        - name: Play a card to playpile
+          action_type: distribute_card
+          source: player_drawpile
+          destination: play_pile
+          cards_to_distribute: 1 # Int - need to implement ranges 
+
+        # - name: 
+          
+    - name: Evaluate 
+      action_type: "eval"
+      ranking_criteria: value
+      pile: play_pile
+      scoring_rules: 
+      cards_to_evaluate: all
+
+    - name: Move cards to winner discard pile
+      action_type: "distribute_card"
+      source: play_pile
+      destination: # round_winner, round_loser, or nay existing non-player pile
+      cards_to_distribute: all # Options: all, TO BE IMPLEMENTED
 # player_hand_settings:
 #       cards_in_hand:
 #         # Options: "Distribute all", or an integer count that does not conflict with the amount of players 
@@ -254,29 +298,10 @@ rounds_config:
 #       # cards_on_table:
 #       #   hidden: 0
 #         # visible: 0
-  round_flow: 
-    - play_cards: 
-        action_type: "play"
-        # players: all
-        valid_moves: 
-          distribute_card: 
-            action: distribute_card
-            source: cards_on_table
-            destination: play_pile
-          
-    - eval: 
-        action_type: "eval"
-        ranking_criteria: value
-        pile: play_pile
-        cards_to_evaluate: all
-    - move_cards: 
-        action_type: "distribute_card"
-        source: play_pile
-        destination: discard_pile
 
 # Conditions
     # score: 
-    #   action: distribute
+    #   action_type: distribute
     #   source: player_hands
     #   destination: 
       

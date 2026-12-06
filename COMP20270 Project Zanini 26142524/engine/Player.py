@@ -1,5 +1,3 @@
-import Game
-import Strategy
 import Pile
 import Card
 
@@ -17,11 +15,12 @@ class Player():
 
     # def __getattribute__():
         
+    @property
     def strategy(self): 
         return self.strategy
 
     def set_strategy(self, strategy): 
-        print(strategy)
+        # print(strategy)
         if strategy.lower() == "random": 
             self.strategy = Strategy.Random()
         # if strategy.lower() == "greedy": 
@@ -31,22 +30,11 @@ class Player():
 
         return self.strategy
 
-    # def __setattr__():
-    #     return self.hand
-    # def __setattr__(): 
+    def __contains__(self, pile_name): 
+        return pile_name in self._round_piles
 
-    def __getitem__(self, pile_name): 
-        return self._round_piles.get(pile_name)
-
-    def __setitem__(self, pile): 
-        if pile in self._round_piles: 
-            return NotImplementedError("Your pile already exists, and we haven't figured out the logic around maintaining hands from round to round.")
-        else: 
-            self._round_piles.update({pile: Pile.Pile()})
-            return self._round_piles.get(pile_name)
-
-    def add_round_pile(self, pile): 
-        self._round_piles.update({pile: Pile.Pile()})
+    def add_round_pile(self, pile_name, visible=False): 
+        self._round_piles.update({pile_name: Pile.Pile(visible)})
 
     def reset_round_piles(self): 
         self._round_piles = {}
@@ -76,29 +64,11 @@ class Player():
     #     if not valid_card: raise ERROR
 
 
-    # def skip(): 
-    #     continue
-
-    # def draw(self, destination): 
-    #     drawn_card = Pile.Deck.deal_card()
-    #     destination
-
-    # def play(self, card): 
-    #     # How do I reference to the source and destination in the call in a way that I can call from in the player class
-    #     self.game.play(card, self.__hand, )
-
-    # def steal(self, source): 
-
-    # def swap(self, source, card_to_remove): 
-
-    # def see_card(self, card:object=Card): 
-    #     """Adds input card into the seen_card list, even if it's been seen before""" 
-    #     self.__seen_cards.append(card)
     def print_hand(self): 
         for pile in self._round_piles: 
-            print(str(pile))
+            print(str(pile.items()))
 
 
     def __str__(self): 
-        return self.player_number
+        return str(self.player_number)
 
