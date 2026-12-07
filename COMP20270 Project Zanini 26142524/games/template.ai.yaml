@@ -1,0 +1,251 @@
+# ==========================================
+# GAME METADATA & SETUP
+# ==========================================
+game_metadata:
+  # Leave empty in the template so GamePicker ignores this file inside /games
+  name: "" # string (required for GamePicker to load the game)
+  cover_art: "" # optional filepath relative to game directory
+
+player_config:
+  valid_player_counts: [2, 4] # list of allowed player counts
+  # Implemented strategies: Random, Greedy, Tactical
+  valid_strategies: [Random, Greedy, Tactical]
+
+  # --- WIP ---
+  # team_config:
+  #   teams_enabled: false
+  #   team_size: 2
+  #   unbalanced_team_size_resolution: "refuse" # Options: "set", "random", "refuse"
+  #   teams: {}
+
+dealer_config:
+  # Parsed by GameConfig & Game.set_dealer(); automatic per-round rotation and dealer-led dealing are still WIP
+  dealer_enabled: false # Options: true, false
+  dealer_rotates: false # true = rotates through players, false = fixed house Dealer
+  dealer_player: false # true = fixed house Dealer also joins self._players
+  dealer_strategy: "random" # Options: "random", "greedy", "tactical"
+
+# ==========================================
+# DECK & CARD DEFINITIONS
+# ==========================================
+deck_config:
+  number_of_decks: 1 # int (default: 1)
+  visible: false # bool (controls Deck.__str__ visibility)
+
+  legal_cards:
+    # Map integer values to display names
+    values:
+      2: "2"
+      3: "3"
+      4: "4"
+      5: "5"
+      6: "6"
+      7: "7"
+      8: "8"
+      9: "9"
+      10: "10"
+      11: "Valet"
+      12: "Reine"
+      13: "Roi"
+      1: "As"
+
+    # Map integer suit IDs to display names
+    suits:
+      1: "Pic"
+      2: "Coeur"
+      3: "Trefle"
+      4: "Carreau"
+
+  # Optional: omit or set to null to auto-generate all (value, suit) pairs from legal_cards
+  # Format: [[card_value, suit_id], ...]
+  card_array: null
+
+  # --- WIP ---
+  # standard_deck: true
+  # number_of_decks_by_players: { 1: [2, 3, 4], 2: [5, 6, 7, 8] }
+
+# ==========================================
+# RULES, RANKING & EFFECTS
+# ==========================================
+card_config:
+  # Ordered from weakest to strongest
+  base_value_ranking: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 1]
+  # Ordered from weakest to strongest, or false / [] if suits are unranked
+  base_suit_ranking: [3, 4, 2, 1]
+
+  # Level 1 trumps (implemented in GameConfig & Game.score_card; Strategy awareness still WIP)
+  trump_config:
+    trumps_enabled: false # Options: true, false
+    trump_suit: null # Fixed suit ID (e.g. 1) or null when set dynamically by set_trump
+
+  # --- WIP ---
+  # trump_behaviour: "round" # Options: "round", "hand", "game"
+  # card_effects:
+  #   - trigger: { card_value: 2 }
+  #     type: "clear_pile" # Future: shuffle_pile, skip_next_player_turn, reverse_turn_order, peek_at_pile, steal, swap, draw_card
+  #     params:
+  #       source: "play_pile"
+  #       destination: "discard_pile"
+  # effect_triggers: []
+
+play_rules:
+  # Controls legal plays on top of play_pile inside Strategy._get_playable_cards
+  # Options: "any", "equal_or_higher", "higher", "equal_or_lower", "lower"
+  beat_previous_by: "any"
+
+  # --- WIP ---
+  # attribute_ranking_order: ["value"] # Parsed in GameConfig; scoring currently uses eval.ranking_criteria
+  # must_follow_suit: false
+  # player_ranks: { Trou: 0, Vice-Trou: 1, Neutre: 2, Vice-President: 3, President: 4 }
+  # player_moves: [play, skip] # Future: draw, discard, knock, steal
+  # allowed_combinations: [single] # Future: pair, triple, four_of_a_kind, full_house, flush, sequence
+  # pass_behavior: "skip_go_round" # Options: "out_for_round", "skip_go_round", "draw_card"
+  # special_rules:
+  #   invert_card_ranking_order:
+  #     enabled: false
+  #     condition: "four_of_a_kind"
+  #   cannot_finish_on_effect_card: false
+
+# ==========================================
+# SESSION & ROUND FLOW
+# ==========================================
+session_setter:
+  # Options: "most_cards" (Bataille / Open Bataille), "fewest_cards" (President / Misère)
+  round_win_by: "most_cards"
+
+  # --- WIP (multi-round sessions) ---
+  # game_end_condition:
+  #   number_of_rounds: false # int or false
+  # game_win_conditions:
+  #   round_count: false
+  #   last_player: false
+  #   highest_final_round_rank: false
+  #   most_total_points: false
+  # game_tie_breaker: "both_win" # Options: "highest_final_round_rank", "most_total_points", "coin_flip", "both_win"
+  # scoring_rules: {}
+
+rounds_config:
+  pre_round_actions:
+    # 1. Generate table piles (player_pile: false) and per-player piles (player_pile: true)
+    - name: Generate round piles
+      action_type: generate_piles
+      piles:
+        - name: draw_pile
+          visible: false
+          player_pile: false
+        - name: play_pile
+          visible: true
+          player_pile: false
+        - name: discard_pile
+          visible: false
+          player_pile: false
+        - name: trump_pile
+          visible: true
+          player_pile: false
+        - name: hand
+          visible: false
+          player_pile: true
+          # Optional empty-pile auto-refill (implemented for action: refill_from)
+          behaviour_on_empty:
+            action: refill_from
+            source: won_tricks
+            shuffle: true
+        - name: won_tricks
+          visible: true
+          player_pile: true
+
+    # 2. Populate a table pile from the immutable Deck (automatically shuffled)
+    - name: Populate draw pile
+      action_type: populate_from_deck
+      destination: draw_pile
+
+    # 3. Deal cards from source to all players (either "all" or a fixed int per player)
+    - name: Deal hands to players
+      action_type: distribute_cards
+      source: draw_pile
+      destination: hand
+      players_to_distribute_to: all
+      cards_to_distribute: 5 # "all" or int per player
+      quantum: 1 # int: cards dealt per player per pass
+
+    # 4. Flip 1 card to a table pile (table-to-table: omit players_to_distribute_to)
+    - name: Flip trump indicator
+      action_type: distribute_cards
+      source: draw_pile
+      destination: trump_pile
+      cards_to_distribute: 1
+
+    # 5. Set round trump suit from the top card of a pile (requires trumps_enabled: true to affect scoring)
+    - name: Set trump suit
+      action_type: set_trump
+      source: trump_pile
+
+    # --- WIP ---
+    # - name: Inter-round card exchange
+    #   action_type: card_exchange
+    #   exchange_rules:
+    #     - from: "Trou"
+    #       to: "President"
+    #       count: 2
+    #       type: "best"
+
+  round_end_conditions:
+    # Implemented condition_types: pile_size, max_turns
+    # Implemented timings: "on_play" (mid-turn, right after a play), "end_of_turn"
+    # Implemented owners: "table", "any_player", "all_players"
+    # Implemented operators: "equals", "matches", "greater_than", "less_than"
+    - condition_type: pile_size
+      timing: on_play
+      pile: hand # single pile name, or use `piles: [pile_a, pile_b]` to sum multiple
+      owner: any_player
+      operator: equals
+      amount: 0
+
+    - condition_type: max_turns
+      timing: end_of_turn
+      amount: 500
+
+    # --- WIP ---
+    # - condition_type: card_played
+    #   timing: on_play
+    #   value: 1
+    #   suit: 1
+    # - condition_type: card_combination_played
+    #   timing: on_play
+    #   combination: "four_of_a_kind"
+
+  round_flow:
+    # 1. Player turn step
+    - name: Player turn
+      action_type: play
+      valid_moves:
+        # Play a card (choose_card: true lets Strategy pick; false/omit pops top card blindly)
+        - name: Play a card
+          action_type: distribute_cards
+          source: hand
+          destination: play_pile
+          cards_to_distribute: 1
+          choose_card: true
+
+        # Optional pass move: if (num_players - 1) players skip in a row, play_pile moves to discard_pile
+        - name: Pass turn
+          action_type: skip
+
+    # 2. Trick/turn evaluation (sets Game.round_winner; ties leave cards in play_pile)
+    # ranking_criteria options: "value", "suit", or ["value", "suit"]
+    - name: Evaluate turn
+      action_type: eval
+      ranking_criteria: ["value", "suit"]
+
+    # 3. Distribute table cards to the turn winner (or omit players_to_distribute_to for table-to-table)
+    - name: Award trick to winner
+      action_type: distribute_cards
+      source: play_pile
+      destination: won_tricks
+      players_to_distribute_to: round_winner # Options: "all", "round_winner" (WIP: "round_loser")
+      cards_to_distribute: all
+      quantum: 1
+
+  # --- WIP ---
+  # starting_player: 0 # Options: player index, "lowest_card_holder", "random", "loser_of_last_round", "winner_of_last_round"
+  # movement_style: "Clockwise" # Options: "Clockwise", "Counter-Clockwise", "Freeflow"

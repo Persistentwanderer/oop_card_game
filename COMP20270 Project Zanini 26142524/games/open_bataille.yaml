@@ -1,0 +1,150 @@
+# ==========================================
+# GAME METADATA & SETUP
+# ==========================================
+game_metadata:
+  name: "Open Bataille" # string
+  cover_art: "" # filepath in the game file directory
+
+valid_strategies: [Random, Greedy, Tactical]
+player_config:
+  valid_player_counts:
+    # Keeping it to 2 or 4 so the 52-card deck splits evenly
+    - 2
+    - 4
+
+dealer_config:
+  dealer_enabled: false # Options: true, false
+
+# ==========================================
+# DECK & CARD DEFINITIONS
+# ==========================================
+deck_config:
+  standard_deck: true
+  number_of_decks: 1
+  visible: false
+
+  legal_cards:
+    values: {
+      2: "2",
+      3: "3",
+      4: "4",
+      5: "5",
+      6: "6",
+      7: "7",
+      8: "8",
+      9: "9",
+      10: "10",
+      11: "Valet",
+      12: "Reine",
+      13: "Roi",
+      1: "As"
+    }
+    suits: {
+      1: "Pic",
+      2: "Coeur",
+      3: "Trefle",
+      4: "Carreau"
+    }
+  # No card_array needed, GameConfig builds the 52 cards automatically
+
+# ==========================================
+# RULES, RANKING & EFFECTS
+# ==========================================
+card_config:
+  # Ordered from weakest to strongest
+  base_value_ranking: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 1]
+  # Suit order used as a tie-breaker: Trefle < Carreau < Coeur < Pic
+  base_suit_ranking: [3, 4, 2, 1]
+
+play_rules:
+  attribute_ranking_order: ["value", "suit"]
+  must_follow_suit: false
+  # Lets Tactical beat the current card cheaply or dump its lowest card if it can't
+  beat_previous_by: "higher"
+  player_moves: [play]
+  allowed_combinations: [single]
+
+# ==========================================
+# SESSION & ROUND FLOW
+# ==========================================
+session_setter:
+  game_end_condition:
+    number_of_rounds: false
+
+  game_win_conditions:
+    round_count: false
+    last_player: false
+
+  # Most cards in won_tricks at the end of the round wins
+  round_win_by: most_cards
+
+rounds_config:
+  pre_round_actions:
+    - name: Generating round piles
+      action_type: generate_piles
+      piles:
+        - name: draw_pile
+          visible: false
+          player_pile: false
+        - name: play_pile
+          visible: true
+          player_pile: false
+        - name: hand
+          visible: false
+          player_pile: true
+        # Separate pile for won cards so the game actually ends in 13 or 26 turns instead of looping forever
+        - name: won_tricks
+          visible: true
+          player_pile: true
+
+    - name: Populating the draw pile
+      action_type: populate_from_deck
+      destination: draw_pile
+      cards_to_distribute: all
+
+    - name: Dealing hands to players
+      action_type: distribute_cards
+      source: draw_pile
+      destination: hand
+      players_to_distribute_to: all
+      cards_to_distribute: all
+      quantum: 1
+
+  round_end_conditions:
+    # Game finishes once everyone has played through their whole hand
+    - condition_type: pile_size
+      timing: end_of_turn
+      pile: hand
+      owner: all_players
+      operator: equals
+      amount: 0
+
+    - condition_type: max_turns
+      timing: end_of_turn
+      amount: 100
+
+  round_flow:
+    - name: Pick and play a card
+      action_type: "play"
+      valid_moves:
+        - name: Play a card from hand
+          action_type: distribute_cards
+          source: hand
+          destination: play_pile
+          cards_to_distribute: 1
+          choose_card: true
+
+    # Uses both value and suit so every trick has a clean winner (no ties)
+    - name: Evaluate trick
+      action_type: "eval"
+      ranking_criteria: ["value", "suit"]
+      pile: play_pile
+      cards_to_evaluate: all
+
+    - name: Send trick to winner
+      action_type: distribute_cards
+      source: play_pile
+      destination: won_tricks
+      players_to_distribute_to: round_winner
+      cards_to_distribute: all
+      quantum: 1
